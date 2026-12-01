@@ -6,6 +6,8 @@ nerede birikeceğini görün.
 
 **Canlı sürüm:** https://egerisen.github.io/akvaryum-akinti/
 
+![Akıntı motorları ve dönüş pompasının oluşturduğu akış: motor yüksekliğinde (34 cm) yatay kesit, hareketli parçacıklar](docs/akinti-2b.gif)
+
 - **Akış hesabı:** Lattice-Boltzmann (D3Q19) + Smagorinsky türbülans modeli; ekran kartında (WebGL2),
   desteklenmiyorsa işlemcide (Web Worker) çalışır.
 - **Düzen:** dikdörtgen ya da serbest şekilli tank, tam / kısmi yükseklikte bölmeler (taşma eşiği),
@@ -15,6 +17,18 @@ nerede birikeceğini görün.
 - Düzenler tarayıcıda saklanır; JSON olarak dışa / içe aktarılabilir.
 
 Sonuçlar bir mühendislik tahminidir; ayrıntılar uygulamadaki "Model hakkında" penceresinde.
+
+## Ekran görüntüleri
+
+**2B plan** — 15 cm yükseklikte hız haritası, akım çizgileri, kayalar; sağda seçili kayanın ayarları:
+
+![2B plan görünümü](docs/ekran-2b.png)
+
+**3B görünüm** — motorlardan ve hacimden başlayan akım çizgileri, üst üste dizilmiş kayalar:
+
+![3B görünüm](docs/ekran-3b.png)
+
+<p align="center"><img src="docs/akinti-3b.gif" alt="3B görünümde dönen akvaryum ve akım çizgileri" width="640"></p>
 
 ## Çalıştırma
 
