@@ -6,26 +6,15 @@ import { buildPlan, buildHeat, computeLines2D, computeMetrics } from '../lib/fie
 import { SolverManager } from '../lib/solver.js';
 import { makeObj, movePart, partStatus } from '../lib/particles.js';
 import { store, sim, view, cam, CAM0, gfx, ix } from './runtime.js';
+import { t } from '../i18n.js';
 
 const S = () => store.get();
 
 // =====================================================================
 // Mesajlar
 // =====================================================================
-export const TOOL_HINT = {
-  select: 'Öğeleri tıklayıp seçin ve sürükleyin. Motorun yönünü etrafındaki halkadan çevirin. Tekerlek: yakınlaştır, orta tuş: kaydır.',
-  rect: 'Bir köşeden karşı köşeye sürükleyerek dikdörtgen tank çizin.',
-  poly: 'Köşeleri sırayla tıklayın; ilk noktaya tıklayarak veya çift tıklayarak kapatın. Esc iptal eder.',
-  wall: 'Bölmeyi başlangıçtan bitişe sürükleyin. Yüksekliğini sağ panelden ayarlayabilirsiniz (ör. taşma eşiği).',
-  wave: 'Akıntı motorunu yerleştirmek için tankın içine tıklayın.',
-  return: 'Dönüş pompası çıkışını (sump\'tan gelen su) yerleştirmek için tıklayın.',
-  intake: 'Filtre / taşma girişinin yerini tıklayın.',
-  obj: 'Cisim bırakmak için tıklayın. Cisim hesaplanan akışla 3B olarak hareket eder.',
-  rock: 'Kayayı tıklayarak yerleştirin ya da sürükleyerek tabanını çizin. Yüksekliğini ve şeklini sağ panelden ayarlayın.'
-};
-const HINT_3D = '3B: sürükleyerek döndürün, Shift veya sağ tuşla kaydırın, tekerlekle yakınlaştırın. Çift tıklama görünümü sıfırlar. Düzenleme 2B planda yapılır.';
-
-export function hint(t) { store.set({ hint: t }); }
+// Durum çubuğu mesajı: dil anahtarı ve değerleri saklanır, dil değişince yeniden çevrilir
+export function hint(key, p) { store.set({ hint: key ? { key, p } : null }); }
 export function setCursor(t) { if (S().cursor !== t) store.set({ cursor: t }); }
 
 // =====================================================================
@@ -95,8 +84,8 @@ export function setModel(m, msg) {
 
 export function loadExample(key) {
   if (!EXAMPLES[key]) return;
-  if (!confirm('Mevcut düzen bu örnekle değiştirilecek (Geri al ile dönebilirsiniz). Devam edilsin mi?')) return;
-  setModel(EXAMPLES[key](), 'Örnek yüklendi.');
+  if (!confirm(t('confirm.example'))) return;
+  setModel(EXAMPLES[key](), 'hint.exampleLoaded');
 }
 
 export function exportModel() {
@@ -106,17 +95,17 @@ export function exportModel() {
   a.href = URL.createObjectURL(blob); a.download = 'akvaryum-duzen.json';
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  hint('Düzen "akvaryum-duzen.json" olarak indirildi.');
+  hint('hint.exported');
 }
 
 export async function importFile(file) {
   try {
     const data = JSON.parse(await file.text());
     const m = data.model || data;
-    if (!Array.isArray(m.tank) || m.tank.length < 3) throw new Error('Dosyada tank bilgisi yok.');
+    if (!Array.isArray(m.tank) || m.tank.length < 3) throw new Error(t('err.noTank'));
     store.set(s => ({ ui: applyPrefs(s.ui, data.prefs) }));
-    setModel(m, 'Düzen dosyadan yüklendi.');
-  } catch (err) { alert('Dosya okunamadı: ' + err.message); }
+    setModel(m, 'hint.fileLoaded');
+  } catch (err) { alert(t('err.fileRead', { msg: err.message })); }
 }
 
 export function setDepth(raw) {
@@ -151,7 +140,7 @@ export function pruneOutside(m) {
     }
     if (best) { m.intake.x = best[0]; m.intake.y = best[1]; }
   }
-  if (m.motors.length !== before) hint(`${before - m.motors.length} motor tankın dışında kaldığı için silindi.`);
+  if (m.motors.length !== before) hint('hint.motorsRemoved', { n: before - m.motors.length });
 }
 
 // =====================================================================
@@ -163,13 +152,13 @@ export function setTool(t) {
   if (S().ui.view === '3d' && t !== 'select') setView('2d');
   ix.polyPts = [];
   setUi({ tool: t });
-  hint(TOOL_HINT[t]);
+  hint('hint.' + t);
 }
 
 export function setView(v) {
   clearParticles();
-  if (v === '3d') { setUi({ view: v, tool: 'select' }); hint(HINT_3D); }
-  else { setUi({ view: v }); hint(TOOL_HINT[S().ui.tool]); }
+  if (v === '3d') { setUi({ view: v, tool: 'select' }); hint('hint.3d'); }
+  else { setUi({ view: v }); hint('hint.' + S().ui.tool); }
 }
 
 export function deleteSel() {
@@ -261,6 +250,14 @@ export function setVmax(raw) {
   const vmax = clamp(+raw || 30, 2, 300);
   setUi({ vmax }); buildHeat(sim.plan, vmax, sim.heat); sim.need2D = sim.need3D = true; savePrefs();
 }
+export function setLang(lang) {
+  setUi({ lang }); savePrefs(); applyDocLang();
+}
+// Sayfa başlığı ve <html lang> seçili dile uyar
+export function applyDocLang() {
+  document.documentElement.lang = S().ui.lang;
+  document.title = t('app.title');
+}
 export function setLayer(key, on) { setUi({ layers: { ...S().ui.layers, [key]: on } }); savePrefs(); }
 
 // =====================================================================
@@ -283,7 +280,7 @@ export const solver = new SolverManager({
     setFieldMeta();
   },
   onProgress(progress) { store.set({ progress }); },
-  onStatus(text, kind = '') { store.set({ solveStatus: { text, kind } }); }
+  onStatus(key, p, kind = '') { store.set({ solveStatus: { key, p, kind } }); }
 });
 
 let solveTimer = null;
@@ -297,7 +294,8 @@ export function startSolve(attempt = 0) {
   clearTimeout(solveTimer);
   solver.start(S().model, S().ui.quality, attempt);
 }
-export function stopSolve(msg) { clearTimeout(solveTimer); solver.stop(msg); }
+// msg: dil anahtarı (isteğe bağlı)
+export function stopSolve(msg) { clearTimeout(solveTimer); solver.stop(msg ? { key: msg } : undefined); }
 
 export function setQuality(quality) { setUi({ quality }); savePrefs(); startSolve(0); }
 export function setAuto(auto) {
@@ -323,7 +321,7 @@ export function restartObj(i) {
 
 export function runDepositTest(nIn, wsIn, TIn) {
   const F = sim.field;
-  if (!F) { hint('Önce akışı hesaplayın.'); return; }
+  if (!F) { hint('hint.solveFirst'); return; }
   if (S().deposit.running) return;
   const model = S().model;
   const n = clamp(Math.round(+nIn || 400), 50, 3000), ws = clamp(+wsIn || 0, 0, 20), T = clamp(+TIn || 120, 5, 1200);
@@ -381,8 +379,9 @@ export function startApp() {
   if (started) return;
   started = true;
   const { migrated, ui } = S();
+  applyDocLang();
   setTool('select');
-  if (migrated) hint('Önceki düzeniniz aktarıldı. Motorlar "dönüş pompası" olarak alındı; akıntı motoru olanların türünü sağ panelden değiştirin.');
+  if (migrated) hint('hint.migrated');
   savePrefs();
   if (ui.auto) startSolve(0);
 }

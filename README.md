@@ -15,8 +15,14 @@ nerede birikeceğini görün.
 - **Sonuçlar:** 2B kesit / dip / ortalama hız haritası, 2B ve 3B akım çizgileri, durgun hacim, dipteki
   akış, tank devri, atık (partikül) çökme testi, akıntıda sürüklenen cisimler.
 - Düzenler tarayıcıda saklanır; JSON olarak dışa / içe aktarılabilir.
+- Arayüz Türkçe ve İngilizce; sağ üstteki **TR / EN** düğmesiyle değiştirilir.
 
 Sonuçlar bir mühendislik tahminidir; ayrıntılar uygulamadaki "Model hakkında" penceresinde.
+
+> **English:** A browser-based 3D flow simulator for aquariums. Draw the tank, add baffles, stackable rocks,
+> wave pumps and a return pump, and see the speed map, streamlines and where debris settles. Lattice-Boltzmann
+> (D3Q19) solver running on the GPU (WebGL2) with a CPU fallback. Switch the interface to English with the
+> **TR / EN** button in the top-right corner. [Open the app](https://egerisen.github.io/akvaryum-akinti/)
 
 ## Ekran görüntüleri
 
@@ -38,7 +44,7 @@ npm run dev      # geliştirme sunucusu: http://localhost:5173
 npm run build    # dist/index.html — tek dosya, çift tıklayarak açılabilir
 ```
 
-Windows'ta `BAŞLAT.bat` dosyasına çift tıklamak da yeterlidir.
+Windows'ta `BASLAT.bat` dosyasına çift tıklamak da yeterlidir.
 
 ## Klasör yapısı
 

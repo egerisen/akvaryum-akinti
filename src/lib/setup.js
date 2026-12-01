@@ -74,7 +74,7 @@ export function buildSetup(m, quality, attempt, gpuOK) {
       Uref = Math.max(Uref, Uw);
     }
   }
-  if (!specs.length) throw new Error('Aktif motorların hiçbiri suyun içinde değil.');
+  if (!specs.length) throw Object.assign(new Error('no motor in water'), { key: 'st.noMotorInWater' });
   const uLat = [0.08, 0.06, 0.045][attempt] ?? 0.045; // kafes hızı sınırı (sıkıştırılabilirlik hatasını küçük tutar)
   const dt = uLat * h / Math.max(Uref, 1);
   for (const s of specs) {

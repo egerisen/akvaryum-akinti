@@ -43,13 +43,8 @@ export const EXAMPLES = {
   empty: () => ({ depth: 40, tank: [[0, 0], [100, 0], [100, 40], [0, 40]], walls: [], motors: [], intake: { x: 95, y: 5, z: 35 } })
 };
 
-export const EXAMPLE_LIST = [
-  ['sump', 'Sump (kroki, 50×30)'],
-  ['rect', '120×50 tank, 2 akıntı motoru'],
-  ['reef', 'Resif: 120×50, kaya yığınları'],
-  ['opp', 'Karşılıklı motorlar (test)'],
-  ['empty', 'Boş 100×40 tank']
-];
+// Örnek adları dil dosyasında: 'ex.<anahtar>'
+export const EXAMPLE_LIST = ['sump', 'rect', 'reef', 'opp', 'empty'];
 
 export function normModel(m) {
   const num = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
@@ -89,19 +84,24 @@ export function normRock(r, depth, num = (v, d) => (Number.isFinite(+v) && v !==
 }
 
 // --- Tercihler (görünüm ayarları) ---
+// Başlangıç dili tarayıcı diline göre: Türkçe ise 'tr', değilse 'en'
+const browserLang = () => (typeof navigator !== 'undefined' && /^tr/i.test(navigator.language || '') ? 'tr' : 'en');
+
 export const DEFAULT_PREFS = {
+  lang: browserLang(),
   mode: 'slice', zs: 15, vmax: 30, quality: 'normal', auto: true,
   layers: { heat: true, lines: true, particles: true, arrows: false, grid: true, deposits: true }
 };
 
 export function prefsOut(ui) {
-  return { mode: ui.mode, zs: ui.zs, vmax: ui.vmax, quality: ui.quality, auto: ui.auto, layers: ui.layers };
+  return { lang: ui.lang, mode: ui.mode, zs: ui.zs, vmax: ui.vmax, quality: ui.quality, auto: ui.auto, layers: ui.layers };
 }
 
 // Doğrulanmış tercihleri ui üzerine uygular, yeni ui döndürür.
 export function applyPrefs(ui, p) {
   if (!p) return ui;
   const out = { ...ui, layers: { ...ui.layers } };
+  if (['tr', 'en'].includes(p.lang)) out.lang = p.lang;
   if (['slice', 'bottom', 'mean', 'max'].includes(p.mode)) out.mode = p.mode;
   if (Number.isFinite(+p.zs)) out.zs = +p.zs;
   if (Number.isFinite(+p.vmax) && +p.vmax > 0) out.vmax = +p.vmax;

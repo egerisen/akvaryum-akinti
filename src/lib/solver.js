@@ -19,7 +19,8 @@ function nextTick(fn) { tickQueue.push(fn); tickChannel.port2.postMessage(0); }
  *  getModel()                 → güncel düzen (eski sonuç tespiti için)
  *  onField(field|null)        → yeni (ara) sonuç
  *  onProgress(info|null)      → çalışma durumu (ızgara, süre, değişim hızı)
- *  onStatus(text, kind)       → kullanıcıya mesaj ('', 'ok', 'warn')
+ *  onStatus(key, p, kind)     → kullanıcıya mesaj: dil anahtarı, değerler, tür ('', 'ok', 'warn')
+ *  stop() için mesaj: { key, p } ya da yok
  */
 export class SolverManager {
   constructor(hooks) {
@@ -37,12 +38,12 @@ export class SolverManager {
 
   stop(msg) {
     const r = this.run;
-    if (!r) { if (msg) this.hooks.onStatus(msg); return; }
+    if (!r) { if (msg) this.hooks.onStatus(msg.key, msg.p); return; }
     r.dead = true;
     if (r.worker) r.worker.terminate();
     if (r.gpu) r.gpu.dispose();
     this.run = null;
-    this.hooks.onStatus(msg || '');
+    this.hooks.onStatus(msg?.key || '', msg?.p);
     this.hooks.onProgress(null);
   }
 
@@ -50,13 +51,13 @@ export class SolverManager {
     this.stop();
     if (!model.motors.some(p => p.on && p.q > 0)) {
       this.hooks.onField(null);
-      this.hooks.onStatus('Aktif motor yok; akış hesaplanmadı.');
+      this.hooks.onStatus('st.noMotor');
       this.hooks.onProgress(null);
       return;
     }
     let S;
     try { S = buildSetup(model, quality, attempt, this.gpuAvailable()); }
-    catch (e) { this.hooks.onStatus('Hesap kurulamadı: ' + e.message, 'warn'); return; }
+    catch (e) { this.hooks.onStatus(e.key || 'st.setupFail', { msg: e.message }, 'warn'); return; }
     const now = performance.now();
     const r = this.run = {
       S, attempt, quality, model, steps: 0, simT: 0, hist: [], sig: JSON.stringify(model), spt: 8,
@@ -77,13 +78,13 @@ export class SolverManager {
         if (m.type === 'snap') { r.steps = m.steps; this.onSnapshot(r, m.U, false); }
         else if (m.type === 'error') this.onUnstable(r);
       };
-      w.onerror = e => { this.stop('Hesap hatası: ' + (e.message || 'bilinmiyor')); };
+      w.onerror = e => { this.stop({ key: 'st.error', p: { msg: e.message || '?' } }); };
       w.postMessage({
         nx: S.nx, ny: S.ny, nz: S.nz, type: S.type, vec: S.vec, nb: S.nb, tau0: S.tau0, K: S.K,
         emaEvery: S.emaEvery, alpha: S.alpha, reportMs: 450, maxSteps: r.maxSteps
       });
     } else nextTick(() => this.gpuTick(r));
-    this.hooks.onStatus('Hesaplanıyor…');
+    this.hooks.onStatus('st.solving');
     this.hooks.onProgress(this.info(r));
   }
 
@@ -116,10 +117,10 @@ export class SolverManager {
   onUnstable(r) {
     this.stop();
     if (r.attempt < 2) {
-      this.hooks.onStatus('Hesap kararsızlaştı; daha kararlı ayarlarla yeniden deneniyor…', 'warn');
+      this.hooks.onStatus('st.unstableRetry', null, 'warn');
       this.start(r.model, r.quality, r.attempt + 1);
     } else {
-      this.hooks.onStatus('Hesap kararlı hale getirilemedi. Kaliteyi "Hızlı" yapın veya çok yüksek debili/küçük çaplı motorları kontrol edin.', 'warn');
+      this.hooks.onStatus('st.unstable', null, 'warn');
     }
   }
 
@@ -150,12 +151,9 @@ export class SolverManager {
     };
     this.hooks.onField(field);
     if (converged || r.steps >= r.maxSteps) {
-      const msg = converged
-        ? `Kararlı akışa ulaşıldı (${fmt(r.simT, 0)} sn simülasyon).`
-        : `Süre sınırı doldu (${fmt(r.simT, 0)} sn). Akış hâlâ değişiyor olabilir; "Hassas" kalite daha uzun hesaplar.`;
       const wall = (performance.now() - r.t0) / 1000;
       this.stop();
-      this.hooks.onStatus(msg + ` Hesap süresi ${fmt(wall, 0)} sn.`, converged ? 'ok' : 'warn');
+      this.hooks.onStatus(converged ? 'st.converged' : 'st.timeout', { t: fmt(r.simT, 0), w: fmt(wall, 0) }, converged ? 'ok' : 'warn');
       return false;
     }
     this.hooks.onProgress(this.info(r));

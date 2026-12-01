@@ -4,6 +4,7 @@ import { bbox, isFullWall, wallTop, motorDir, intakeActive, rockAxes } from './g
 import { computeLines3D } from './field.js';
 import { arrowHead } from './render2d.js';
 import { store, sim, cam, gfx } from '../state/runtime.js';
+import { t } from '../i18n.js';
 
 function camSetup(model) {
   const D = model.depth, bb = bbox(model.tank), diag = Math.hypot(bb.maxx - bb.minx, bb.maxy - bb.miny, D) || 100;
@@ -168,7 +169,7 @@ export function render3D() {
   {
     const ik = model.intake, [sx, sy] = P3(ik.x, ik.y, ik.z);
     c.fillStyle = intakeActive(model) ? '#495867' : '#c3ccd4'; c.fillRect(sx - 6, sy - 6, 12, 12);
-    c.fillStyle = '#34424e'; c.font = '11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText('filtre', sx, sy + 8);
+    c.fillStyle = '#34424e'; c.font = '11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(t('cv.intake3d'), sx, sy + 8);
   }
   // ön camlar ve kenarlar
   faces.filter(f => f.depth < ctr).forEach(f => poly(f.q, 'rgba(160,200,225,0.10)', 'rgba(90,130,160,0.7)'));
@@ -179,7 +180,7 @@ export function render3D() {
     const B = T[(k + 1) % T.length], len = Math.hypot(B[0] - A[0], B[1] - A[1]); if (len < 6) return;
     const [sx, sy] = P3((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 0); c.fillText(`${fmtN(len)} cm`, sx, sy + 12);
   });
-  { const [sx, sy] = P3(T[0][0], T[0][1], D / 2); c.textAlign = 'right'; c.fillText(`derinlik ${fmtN(D)} cm`, sx - 8, sy); }
+  { const [sx, sy] = P3(T[0][0], T[0][1], D / 2); c.textAlign = 'right'; c.fillText(t('cv.depth', { d: fmtN(D) }), sx - 8, sy); }
 }
 
 export function renderOverlay3D(c) {
@@ -191,6 +192,6 @@ export function renderOverlay3D(c) {
     }
     const [sx, sy] = P3(o.x, o.y, o.z);
     c.beginPath(); c.arc(sx, sy, 6, 0, Math.PI * 2); c.fillStyle = o.c; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = '#1d2730'; c.font = '600 11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('C' + (i + 1), sx, sy - 8);
+    c.fillStyle = '#1d2730'; c.font = '600 11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(t('id.obj') + (i + 1), sx, sy - 8);
   });
 }

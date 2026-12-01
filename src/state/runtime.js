@@ -14,9 +14,9 @@ export const store = createStore({
   model,
   ui,
   hist: { stack: [JSON.stringify(model)], i: 0 },
-  hint: '',
+  hint: null,           // durum çubuğu mesajı { key, p }
   cursor: '',
-  solveStatus: { text: '', kind: '' },
+  solveStatus: { key: '', p: null, kind: '' },
   progress: null,      // çalışan hesabın durumu ya da null
   fieldMeta: null,     // gösterilen sonucun özeti (ızgara, kararlılık, eski mi)
   metrics: null,

@@ -3,6 +3,7 @@ import { clamp, DEG, fmtN, ramp, rgba } from './utils.js';
 import { bbox, area, isFullWall, wallTop, inWater2D, crossesWall, intakeActive, rockAxes, rockE } from './geometry.js';
 import { planAt } from './field.js';
 import { store, sim, view, gfx, ix } from '../state/runtime.js';
+import { t } from '../i18n.js';
 
 export const toS = (x, y) => [x * view.s + view.ox, y * view.s + view.oy];
 export const toW = (sx, sy) => [(sx - view.ox) / view.s, (sy - view.oy) / view.s];
@@ -66,7 +67,7 @@ function drawRockLabels(c, model) {
     const covered = model.rocks.some((o, j) => j > i && rockE(r, o.x, o.y) < 0.6);
     const V = rockAxes(r)[1], side = V[1] >= 0 ? 1 : -1, k = covered ? 0.72 * side : 0;
     const [sx, sy] = toS(r.x + V[0] * r.ry * k, r.y + V[1] * r.ry * k);
-    const label = r.z0 > 0.05 ? `kaya ${fmtN(r.z0)}–${fmtN(r.z1)} cm` : `kaya ↑${fmtN(r.z1)} cm`;
+    const label = r.z0 > 0.05 ? `${t('cv.rock')} ${fmtN(r.z0)}–${fmtN(r.z1)} cm` : `${t('cv.rock')} ↑${fmtN(r.z1)} cm`;
     const tw = c.measureText(label).width + 8;
     c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(sx - tw / 2, sy - 8, tw, 16);
     c.fillStyle = '#4a3c2f'; c.fillText(label, sx, sy);
@@ -94,7 +95,7 @@ function drawMotor2D(c, p, i) {
     c.beginPath(); c.arc(sx, sy, 3, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
   }
   c.font = '600 11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'bottom';
-  const label = `M${i + 1} · ${fmtN(p.q)} L/sa`, tw = c.measureText(label).width + 8;
+  const label = `M${i + 1} · ${fmtN(p.q)} ${t('unit.lhShort')}`, tw = c.measureText(label).width + 8;
   c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(sx - tw / 2, sy - 29, tw, 16);
   c.fillStyle = '#1d2730'; c.fillText(label, sx, sy - 14);
 }
@@ -181,7 +182,7 @@ export function render2D() {
     for (const dx of [-3, 0, 3]) { c.moveTo(sx + dx, sy - 4); c.lineTo(sx + dx, sy + 4); }
     c.stroke();
     c.fillStyle = '#34424e'; c.font = '11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'top';
-    c.fillText(act ? 'filtre girişi' : 'filtre girişi (pasif)', sx, sy + 11);
+    c.fillText(t(act ? 'cv.intake' : 'cv.intakeOff'), sx, sy + 11);
   }
   // motorlar
   model.motors.forEach((p, i) => drawMotor2D(c, p, i));
@@ -288,7 +289,7 @@ export function renderOverlay2D(c) {
     c.beginPath(); c.arc(sx, sy, 6, 0, Math.PI * 2); c.fillStyle = o.c; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
     if (S && S.kind === 'obj' && S.i === i) { c.beginPath(); c.arc(sx, sy, 11, 0, Math.PI * 2); c.strokeStyle = '#1c7ed6'; c.lineWidth = 2; c.stroke(); }
     c.fillStyle = '#1d2730'; c.font = '600 11px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'bottom';
-    c.fillText('C' + (i + 1) + (o.status === 'captured' ? ' ✓ filtre' : o.status === 'settled' ? ' · dipte' : ''), sx, sy - 9);
+    c.fillText(t('id.obj') + (i + 1) + (o.status === 'captured' ? t('cv.captured') : o.status === 'settled' ? t('cv.settled') : ''), sx, sy - 9);
   });
   // çizim taslakları
   c.font = '12px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'bottom';

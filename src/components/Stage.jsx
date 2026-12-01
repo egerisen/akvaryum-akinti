@@ -11,6 +11,7 @@ import {
   editModel, commit, select, setTool, hint, setCursor, pruneOutside, fit2D, resetCam, addObj, clearParticles, addRock
 } from '../state/engine.js';
 import StageOverlays from './StageOverlays.jsx';
+import { t } from '../i18n.js';
 
 const snapV = (v, e) => (e && e.altKey ? v : Math.round(v * 2) / 2);
 
@@ -67,7 +68,7 @@ export function finishPoly() {
   if (pts.length >= 3 && area(pts) > 10) {
     editModel(m => { m.tank = pts; pruneOutside(m); });
     select({ kind: 'tank' }); fit2D(); commit();
-  } else hint('Tank için en az 3 köşe gerekir.');
+  } else hint('hint.minCorners');
   setTool('select');
 }
 
@@ -127,7 +128,7 @@ export default function Stage() {
       if (t === 'rect') { ix.drag = { type: 'rect', a: [sx, sy], b: [sx, sy] }; return; }
       if (t === 'wall') { ix.drag = { type: 'wall', a: [sx, sy], b: [sx, sy] }; return; }
       if (t === 'rock') {
-        if (!inside(wx, wy, model.tank)) { hint('Kaya tankın içine yerleştirilmeli.'); return; }
+        if (!inside(wx, wy, model.tank)) { hint('hint.rockInside'); return; }
         ix.drag = { type: 'rockNew', a: [sx, sy], b: [sx, sy] }; return;
       }
       if (t === 'poly') {
@@ -138,7 +139,7 @@ export default function Stage() {
         ix.polyPts.push([sx, sy]); return;
       }
       if (t === 'wave' || t === 'return') {
-        if (!inWater2D(model, wx, wy)) { hint('Motor tankın içine yerleştirilmeli.'); return; }
+        if (!inWater2D(model, wx, wy)) { hint('hint.motorInside'); return; }
         const D = model.depth;
         editModel(m => m.motors.push(t === 'wave'
           ? { type: 'wave', x: sx, y: sy, z: Math.round(D * 0.7), a: 0, tilt: 0, q: 2500, d: 35, on: true }
@@ -146,15 +147,15 @@ export default function Stage() {
         select({ kind: 'motor', i: store.get().model.motors.length - 1 }); setTool('select'); commit(); return;
       }
       if (t === 'intake') {
-        if (!inWater2D(model, wx, wy)) { hint('Filtre girişi tankın içinde olmalı.'); return; }
+        if (!inWater2D(model, wx, wy)) { hint('hint.intakeInside'); return; }
         editModel(m => { m.intake.x = sx; m.intake.y = sy; });
         select({ kind: 'intake' }); setTool('select'); commit(); return;
       }
       if (t === 'obj') {
-        if (!inWater2D(model, wx, wy)) { hint('Cisim tankın içine bırakılmalı.'); return; }
+        if (!inWater2D(model, wx, wy)) { hint('hint.objInside'); return; }
         const i = addObj(wx, wy);
         select({ kind: 'obj', i }); setTool('select');
-        if (!sim.field) hint('Akış hesaplanınca cisim hareket etmeye başlayacak.');
+        if (!sim.field) hint('hint.objWaits');
         return;
       }
       const h = hitTest(mx, my);
@@ -204,7 +205,7 @@ export default function Stage() {
       const [wx, wy] = toW(mx, my), sx = snapV(wx, e), sy = snapV(wy, e);
       ix.cursorW = [sx, sy];
       const a = planAt(sim.plan, wx, wy);
-      setCursor(inside(wx, wy, model.tank) ? `x ${fmt(wx, 1)} · y ${fmt(wy, 1)} cm` + (a ? ` · hız ${fmt(a[2], 1)} cm/s` : '') : '');
+      setCursor(inside(wx, wy, model.tank) ? `x ${fmt(wx, 1)} · y ${fmt(wy, 1)} cm` + (a ? ` · ${t('cur.speed')} ${fmt(a[2], 1)} cm/s` : '') : '');
       if (!drag) {
         const h = ui.tool === 'select' ? hitTest(mx, my) : null;
         ix.hover = h && (h.kind === 'motor' || h.kind === 'wall' || h.kind === 'rock') ? h : null;
@@ -299,7 +300,7 @@ export default function Stage() {
       const [mx, my] = pos(e), h = hitTest(mx, my);
       if (h && h.kind === 'vertex' && model.tank.length > 3) {
         editModel(m => { m.tank.splice(h.i, 1); pruneOutside(m); });
-        commit(); hint('Köşe silindi.');
+        commit(); hint('hint.vertexDeleted');
       }
     };
 
