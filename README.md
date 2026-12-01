@@ -4,7 +4,7 @@ Akvaryumdaki suyun hareketini tarayıcıda üç boyutlu olarak hesaplayan bir ar
 kayaları, akıntı motorlarını ve dönüş pompasını yerleştirin; hız haritasını, akım çizgilerini ve kirin
 nerede birikeceğini görün.
 
-**Canlı sürüm:** <!-- PAGES_URL -->
+**Canlı sürüm:** https://egerisen.github.io/akvaryum-akinti/
 
 - **Akış hesabı:** Lattice-Boltzmann (D3Q19) + Smagorinsky türbülans modeli; ekran kartında (WebGL2),
   desteklenmiyorsa işlemcide (Web Worker) çalışır.
