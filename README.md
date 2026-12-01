@@ -1,5 +1,7 @@
 # Akvaryum Akıntı Simülatörü
 
+**Türkçe** | [English](README.en.md)
+
 Akvaryumdaki suyun hareketini tarayıcıda üç boyutlu olarak hesaplayan bir araç. Tankı çizin, bölmeleri,
 kayaları, akıntı motorlarını ve dönüş pompasını yerleştirin; hız haritasını, akım çizgilerini ve kirin
 nerede birikeceğini görün.
@@ -18,11 +20,6 @@ nerede birikeceğini görün.
 - Arayüz Türkçe ve İngilizce; sağ üstteki **TR / EN** düğmesiyle değiştirilir.
 
 Sonuçlar bir mühendislik tahminidir; ayrıntılar uygulamadaki "Model hakkında" penceresinde.
-
-> **English:** A browser-based 3D flow simulator for aquariums. Draw the tank, add baffles, stackable rocks,
-> wave pumps and a return pump, and see the speed map, streamlines and where debris settles. Lattice-Boltzmann
-> (D3Q19) solver running on the GPU (WebGL2) with a CPU fallback. Switch the interface to English with the
-> **TR / EN** button in the top-right corner. [Open the app](https://egerisen.github.io/akvaryum-akinti/)
 
 ## Ekran görüntüleri
 
@@ -51,13 +48,14 @@ Windows'ta `BASLAT.bat` dosyasına çift tıklamak da yeterlidir.
 ```
 src/
   main.jsx, App.jsx          giriş noktası, klavye kısayolları
+  i18n.js                    Türkçe / İngilizce metinler ve çeviri işlevleri
   styles.css                 tüm stiller
   components/
     Header.jsx               üst çubuk (2B/3B, geri al, örnekler, içe/dışa aktar)
     Toolbar.jsx              sol araç çubuğu
     Stage.jsx                tuvaller, fare etkileşimi, çizim döngüsü
     StageOverlays.jsx        harita etiketi, durum rozeti, renk lejantı
-    Inspector.jsx            seçili öğenin ayarları (motor, bölme, tank, filtre, cisim)
+    Inspector.jsx            seçili öğenin ayarları (motor, bölme, kaya, tank, filtre, cisim)
     cards/                   Akvaryum, Görünüm, Akış hesabı, Sonuçlar, Atık testi kartları
     InfoModal.jsx            "Model hakkında" penceresi
     fields.jsx               sayı girişi, satır, onay kutusu bileşenleri
@@ -67,7 +65,7 @@ src/
     engine.js                eylemler: düzenleme, geri alma, hesap yönetimi, testler
   lib/
     utils.js                 sabitler, D3Q19 kümesi, renk skalası
-    geometry.js              çokgen, bölme, motor hesapları
+    geometry.js              çokgen, bölme, kaya, motor hesapları
     model.js                 örnekler, doğrulama, localStorage kaydı
     setup.js                 çözücü ızgarası ve sınır koşulları
     gpu.js                   WebGL2 LBM çözücü
@@ -81,5 +79,5 @@ src/
 React yalnızca arayüzü yönetir; akış alanı, parçacıklar ve tuval çizimi her karede değiştiği için
 React durumunun dışında (`sim`, `view`, `cam`) tutulur.
 
-Tarayıcı kaydı eski sürümle aynı anahtarı (`akinti-sim-v3`) kullanır. Kaydı sıfırlamak için adrese
+Düzen ve ayarlar tarayıcıda `akinti-sim-v3` anahtarıyla saklanır. Kaydı sıfırlamak için adrese
 `?reset` ekleyin.
