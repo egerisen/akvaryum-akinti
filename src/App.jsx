@@ -10,7 +10,7 @@ import ResultsCard from './components/cards/ResultsCard.jsx';
 import DepositCard from './components/cards/DepositCard.jsx';
 import StatusBar from './components/StatusBar.jsx';
 import InfoModal from './components/InfoModal.jsx';
-import { store, ix, cam } from './state/runtime.js';
+import { store, ix, cam, sim } from './state/runtime.js';
 import {
   startApp, undo, redo, duplicateSel, deleteSel, setTool, setView, select, fit2D, resetCam
 } from './state/engine.js';
@@ -76,4 +76,4 @@ export default function App() {
 }
 
 // Geliştirme sırasında konsoldan incelemek için
-if (import.meta.env.DEV) window.__akinti = { store, cam };
+if (import.meta.env.DEV) window.__akinti = { store, cam, sim };

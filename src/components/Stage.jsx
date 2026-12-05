@@ -141,9 +141,10 @@ export default function Stage() {
       if (t === 'wave' || t === 'return') {
         if (!inWater2D(model, wx, wy)) { hint('hint.motorInside'); return; }
         const D = model.depth;
+        const zNew = f => (ui.mode === 'slice' ? clamp(Math.round(ui.zs), 1, D - 1) : Math.round(D * f));
         editModel(m => m.motors.push(t === 'wave'
-          ? { type: 'wave', x: sx, y: sy, z: Math.round(D * 0.7), a: 0, tilt: 0, q: 2500, d: 35, on: true }
-          : { type: 'return', x: sx, y: sy, z: Math.round(D * 0.8), a: 0, tilt: 0, q: 1000, d: 20, on: true }));
+          ? { type: 'wave', x: sx, y: sy, z: zNew(0.7), a: 0, tilt: 0, q: 2500, d: 35, on: true }
+          : { type: 'return', x: sx, y: sy, z: zNew(0.8), a: 0, tilt: 0, q: 1000, d: 20, on: true }));
         select({ kind: 'motor', i: store.get().model.motors.length - 1 }); setTool('select'); commit(); return;
       }
       if (t === 'intake') {

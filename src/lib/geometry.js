@@ -131,6 +131,18 @@ export const motorDir = p => [
 export const motorQ = p => p.q * 1000 / 3600;               // cm³/s
 export const motorA = p => Math.PI * (p.d / 10) ** 2 / 4;   // cm²
 export const motorU0 = p => motorQ(p) / motorA(p);          // cm/s
+// Jetin itkisi (momentum akısı) = ρ·Q·U0 = ρ·Q²/A; su için ρ = 1 g/cm³ → dyn, 1e-5 ile N.
+// Aynı debide çıkış çapı büyüdükçe su yavaş çıkar ve itki düşer: karşılıklı motorlarda belirleyici olan budur.
+export const motorThrustN = p => motorQ(p) * motorU0(p) * 1e-5;
+// Çalışan motorlar arasında en güçlüsüne göre çok zayıf kalanlar: [{ i, ratio, ref }]
+export function weakMotors(m, limit = 0.45) {
+  const act = m.motors.map((p, i) => ({ p, i })).filter(o => o.p.on && o.p.q > 0);
+  if (act.length < 2) return [];
+  const best = act.reduce((a, b) => (motorThrustN(b.p) > motorThrustN(a.p) ? b : a));
+  const top = motorThrustN(best.p);
+  return act.filter(o => o !== best && motorThrustN(o.p) < limit * top)
+    .map(o => ({ i: o.i, ratio: motorThrustN(o.p) / top, ref: best.i }));
+}
 export const returnFlowLh = m => m.motors.filter(p => p.on && p.type === 'return').reduce((s, p) => s + p.q, 0);
 // Su hacmi: tank hacminden kayaların hacmi düşülür
 export const volumeL = m => Math.max(0, area(m.tank) * m.depth / 1000 - rocksVolumeL(m));

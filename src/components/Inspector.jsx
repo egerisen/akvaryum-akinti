@@ -1,7 +1,7 @@
 // Seçili öğenin ayarları (sağ panelin ilk kartı)
 import { useEffect, useState } from 'react';
 import { clamp, fmt, fmtN } from '../lib/utils.js';
-import { area, bbox, isFullWall, wallTop, motorU0, volumeL, returnFlowLh, intakeActive, rockVolumeCm3 } from '../lib/geometry.js';
+import { area, bbox, isFullWall, wallTop, motorU0, motorThrustN, weakMotors, volumeL, returnFlowLh, intakeActive, rockVolumeCm3 } from '../lib/geometry.js';
 import { useStore, sim } from '../state/runtime.js';
 import { editModel, commit, deleteSel, duplicateSel, pruneOutside, fit2D, hint, restartObj, moveRockOrder } from '../state/engine.js';
 import { NumRow, InfoRow, Row } from './fields.jsx';
@@ -49,10 +49,14 @@ function MotorInspector({ i, p, model }) {
       <NumRow label="X" unit="cm" value={p.x} step={1} dec={1} {...set((q, v) => { q.x = v; })} />
       <NumRow label="Y" unit="cm" value={p.y} step={1} dec={1} {...set((q, v) => { q.y = v; })} />
       <InfoRow label={t('m.u0')}>{fmt(motorU0(p), 0)} cm/s</InfoRow>
+      <InfoRow label={t('m.thrust')}>{fmt(motorThrustN(p), 2)} N</InfoRow>
       <InfoRow label={t('m.turn')}>{fmt(p.q / Math.max(volumeL(model), 1e-6), 1)} {t('m.turnUnit')}</InfoRow>
       <div className="note">
         {t(p.type === 'wave' ? 'm.noteWave' : 'm.noteReturn')}
       </div>
+      {weakMotors(model).filter(w => w.i === i).map(w => (
+        <div key="weak" className="note warn">{t('m.weak', { pct: Math.round(100 * w.ratio), ref: w.ref + 1 })}</div>
+      ))}
       <div className="btns">
         <button className="btn" onClick={duplicateSel}>{t('btn.copy')}</button>
         <button className="btn danger" onClick={deleteSel}>{t('btn.delete')}</button>

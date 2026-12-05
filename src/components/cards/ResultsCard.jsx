@@ -1,5 +1,5 @@
 import { fmt, ramp, rgba } from '../../lib/utils.js';
-import { volumeL, returnFlowLh, motorU0 } from '../../lib/geometry.js';
+import { volumeL, returnFlowLh, motorU0, weakMotors } from '../../lib/geometry.js';
 import { useStore } from '../../state/runtime.js';
 import { useT } from '../../i18n.js';
 
@@ -19,6 +19,7 @@ export default function ResultsCard() {
   if (!act.length) notes.push(t('res.noMotor'));
   if (M && M.bottomStill > 0.4) notes.push(t('res.bottomWeak'));
   if (M && M.bins[0] > 0.3) notes.push(t('res.stillMuch'));
+  for (const w of weakMotors(model)) notes.push(t('res.weak', { n: w.i + 1, pct: Math.round(100 * w.ratio), ref: w.ref + 1 }));
   for (const p of act) {
     if (motorU0(p) > 400) { notes.push(t('res.fast', { n: model.motors.indexOf(p) + 1, u: fmt(motorU0(p), 0) })); break; }
   }
